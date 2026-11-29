@@ -1,8 +1,16 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.baselineprofile)
 }
+
+// Release signing from the gitignored keystore.properties at the repo root.
+val keystoreProps = Properties().apply {
+    rootProject.file("keystore.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+}
+val hasReleaseKey = keystoreProps.getProperty("storeFile") != null
 
 android {
     namespace = "io.github.draumaz.nickel"
@@ -29,6 +37,17 @@ android {
         generateLocaleConfig = true
     }
 
+    signingConfigs {
+        if (hasReleaseKey) {
+            create("release") {
+                storeFile = file(keystoreProps.getProperty("storeFile"))
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
@@ -37,9 +56,8 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            // No release keystore yet: sign with the local debug key so the release variant
-            // installs straight from Android Studio.
-            signingConfig = signingConfigs.getByName("debug")
+            // Without keystore.properties, fall back to the local debug key so release still installs.
+            signingConfig = signingConfigs.getByName(if (hasReleaseKey) "release" else "debug")
         }
         debug {
             // Installs alongside release as its own app, with the wrench icon from src/debug.

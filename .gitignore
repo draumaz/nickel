@@ -14,3 +14,6 @@
 
 # Personal data exports (e.g. from Dime) - never commit
 *.csv
+
+# Release signing credentials
+keystore.properties
