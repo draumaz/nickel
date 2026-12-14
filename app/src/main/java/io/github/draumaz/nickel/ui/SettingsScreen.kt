@@ -45,6 +45,7 @@ import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CurrencyExchange
 import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Notifications
@@ -53,6 +54,7 @@ import androidx.compose.material.icons.rounded.Upload
 import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemShapes
@@ -88,6 +90,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -531,9 +534,11 @@ private fun PaletteRow(shape: Shape) {
 
 private const val REPO_URL = "https://github.com/draumaz/nickel"
 private const val AUTHOR_URL = "https://github.com/draumaz"
+private const val KOFI_URL = "https://ko-fi.com/draumaz"
 
 @Composable
 private fun Footer() {
+    val uriHandler = LocalUriHandler.current
     Column(
         Modifier
             .fillMaxWidth()
@@ -575,6 +580,12 @@ private fun Footer() {
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        Spacer(Modifier.height(12.dp))
+        FilledTonalButton(onClick = { uriHandler.openUri(KOFI_URL) }, shapes = ButtonDefaults.shapes()) {
+            Icon(Icons.Rounded.Favorite, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+            Text("Support on Ko-fi")
+        }
     }
 }
 
